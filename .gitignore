@@ -16,3 +16,11 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Personal promo assets, screenshots & drafts (local only)
+assets/promo/
+drafts/
+private/
+marketing/
+*.draft.md
+
