@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>行路创作助手</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-row">
+        <span class="badge">行路</span>
+        <h1>行路创作助手</h1>
+      </div>
+      <p class="subtitle">定时发布 · 手动开启后自动填入默认时间</p>
+    </header>
+
+    <section class="card">
+      <div class="field-row">
+        <label for="dayOffset">偏移天数</label>
+        <div class="input-group">
+          <select id="dayOffset">
+            <option value="1">明天 (+1天)</option>
+            <option value="2">后天 (+2天)</option>
+            <option value="3">3天后 (+3天)</option>
+            <option value="7">7天后 (+7天)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label for="defaultTime">固定时间</label>
+        <div class="input-group">
+          <input id="defaultTime" type="time" value="18:00" />
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <span>下次将自动设为</span>
+        <strong id="previewText">--</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">生效平台</div>
+      <div class="platform-grid">
+        <label class="toggle-item">
+          <input type="checkbox" id="platform-douyin" checked />
+          <span>抖音</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="platform-weixin" checked />
+          <span>视频号</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="platform-bilibili" checked />
+          <span>哔哩哔哩</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="platform-xiaohongshu" checked />
+          <span>小红书</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card compact">
+      <label class="switch-row">
+        <span>填充成功时显示页面提示</span>
+        <input type="checkbox" id="showToast" checked />
+      </label>
+      <label class="switch-row">
+        <span>开启控制台调试日志</span>
+        <input type="checkbox" id="debugMode" />
+      </label>
+    </section>
+
+    <footer class="footer">
+      <button id="saveBtn" class="primary-btn">保存设置</button>
+      <div id="statusMsg" class="status-msg" aria-live="polite"></div>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

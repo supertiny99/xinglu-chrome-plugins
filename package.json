@@ -1,0 +1,19 @@
+{
+  "name": "xinglu-chrome-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "description": "行路系列浏览器插件 Monorepo 仓库",
+  "workspaces": [
+    "extensions/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:creator": "npm run dev -w xinglu-creator-assistant",
+    "build:creator": "npm run build -w xinglu-creator-assistant",
+    "zip:creator": "npm run zip -w xinglu-creator-assistant",
+    "compile:creator": "npm run compile -w xinglu-creator-assistant",
+    "build:all": "npm run build --workspaces --if-present",
+    "zip:all": "npm run zip --workspaces --if-present",
+    "compile:all": "npm run compile --workspaces --if-present"
+  }
+}
