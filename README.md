@@ -2,6 +2,12 @@
 
 本仓库采用 **npm Workspaces + WXT + TypeScript** 管理多个浏览器插件，支持依赖共享、热更新开发与一键打包分发。
 
+## 普通用户直接下载使用
+
+1. 前往本仓库右侧的 **[Releases](https://github.com/supertiny99/xinglu-chrome-plugins/releases)** 页面，下载最新的 `xinglu-creator-assistant-*-chrome.zip` 并解压。
+2. 打开 Chrome / Edge 地址栏输入 `chrome://extensions/`（Edge 为 `edge://extensions/`）。
+3. 开启右上角 **开发者模式** → 点击左上角 **加载已解压的扩展程序** → 选择刚解压出来的文件夹即可使用。
+
 ## 仓库结构
 
 ```text
