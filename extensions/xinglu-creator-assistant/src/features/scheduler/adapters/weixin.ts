@@ -152,6 +152,8 @@ export const weixinAdapter: SchedulerAdapter<WeixinTarget> = {
       return false;
     }
 
+    // 阻止 <a href="javascript:;"> 默认导航，避免触发 MV3 CSP 报错，同时正常触发 Vue 点击事件
+    targetDayLink.addEventListener('click', (e) => e.preventDefault(), { once: true });
     targetDayLink.click();
     await sleep(220);
 

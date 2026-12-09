@@ -1,6 +1,14 @@
 import type { ExtensionConfig } from '../../../shared/config';
 import type { AdapterTargetBase, SchedulerAdapter, TargetDateTime } from '../types';
-import { isVisible, log, querySelectorAllDeep, simulateFullClick, sleep } from '../utils';
+import {
+  isVisible,
+  log,
+  matchesTarget,
+  querySelectorAllDeep,
+  setInputValue,
+  simulateFullClick,
+  sleep
+} from '../utils';
 
 interface XiaohongshuTarget extends AdapterTargetBase {
   pickerEl: HTMLElement;
@@ -118,8 +126,17 @@ export const xiaohongshuAdapter: SchedulerAdapter<XiaohongshuTarget> = {
       return false;
     }
 
-    targetCell.click();
-    await sleep(200);
+    // 若目标日期已处于选中状态（如 23:00 后默认已选中次日），跳过点击防止反选清空
+    const alreadyPicked =
+      targetCell.classList.contains('picked') || Boolean(targetCell.querySelector('.picked'));
+    if (!alreadyPicked) {
+      const cellClickTarget =
+        targetCell.querySelector<HTMLElement>('.d-datepicker-cell-main') || targetCell;
+      simulateFullClick(cellClickTarget);
+      await sleep(220);
+    } else {
+      log(config.debugMode, '小红书：目标日期已处于选中状态，跳过点击防止反选:', dayStr);
+    }
 
     const timebars = Array.from(
       popover.querySelectorAll<HTMLElement>('.d-timepicker-body .d-timepicker-timebar')
@@ -136,24 +153,56 @@ export const xiaohongshuAdapter: SchedulerAdapter<XiaohongshuTarget> = {
         return clean === targetTwoDigit;
       });
       if (match) {
+        if (match.classList.contains('active')) {
+          return true;
+        }
         match.scrollIntoView({ block: 'center' });
-        match.click();
+        simulateFullClick(match);
         return true;
       }
       return false;
     };
 
     const okHour = pickTime(timebars[0], dt.hour);
-    await sleep(140);
+    await sleep(160);
     const okMin = pickTime(timebars[1], dt.minute);
-    await sleep(140);
+    await sleep(180);
 
-    if (isVisible(popover)) {
+    const readCurrentValue = (): string => {
+      const shadowVal =
+        pickerEl.querySelector('.d-datepicker-input-filter-shadow')?.textContent?.trim() || '';
+      return (inputEl.value || shadowVal).trim();
+    };
+
+    // 若面板点击后输入框依然为空，兜底尝试直接向输入框写入并回车确认
+    if (!matchesTarget(readCurrentValue(), dt.dateStr)) {
+      log(config.debugMode, '小红书：面板点击后值未生效，尝试输入框回车兜底，当前值:', readCurrentValue());
+      await setInputValue(inputEl, dt.fullStr, { pressEnter: true, blurAfter: false });
+      await sleep(160);
+    }
+
+    // 检查面板内是否有确认按钮
+    const confirmBtn = Array.from(popover.querySelectorAll<HTMLElement>('button, .d-button')).find(
+      (btn) => isVisible(btn) && ['确定', '确认', '完成'].includes((btn.textContent || '').trim())
+    );
+    if (confirmBtn) {
+      simulateFullClick(confirmBtn);
+      await sleep(120);
+    }
+
+    const finalVal = readCurrentValue();
+    const succeeded = Boolean(finalVal) && matchesTarget(finalVal, dt.dateStr);
+
+    // 仅在确认已填入有效值后再收起面板，防止空值收起导致小红书自动关闭定时开关
+    if (succeeded && isVisible(popover)) {
       simulateFullClick(document.body);
       await sleep(100);
     }
 
-    log(config.debugMode, '小红书设置完成，当前输入框值:', inputEl.value);
-    return okHour || okMin || Boolean(targetCell);
+    log(config.debugMode, '小红书设置完成，当前输入框值:', finalVal, '是否生效:', succeeded, {
+      okHour,
+      okMin
+    });
+    return succeeded;
   }
 };
